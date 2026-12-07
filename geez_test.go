@@ -92,3 +92,21 @@ func FuzzNormalizeSearch(f *testing.F) {
 		}
 	})
 }
+
+func TestNormalizeForLanguage(t *testing.T) {
+	if got := NormalizeAmharic("ፀሐይ ዓለም"); got != "ጸሀይ አለም" {
+		t.Errorf("NormalizeAmharic = %q, want %q", got, "ጸሀይ አለም")
+	}
+
+	if got := NormalizeForLanguage("ፀሐይ ዓለም", LangAmharic); got != "ጸሀይ አለም" {
+		t.Errorf("LangAmharic = %q, want %q", got, "ጸሀይ አለም")
+	}
+
+	// Classical Ge'ez must preserve phonemic distinctions
+	geezPairs := []string{"ሰረቀ", "ሠረቀ", "ሐለየ", "ኀለየ", "ሰነየ", "ሠነየ"}
+	for _, word := range geezPairs {
+		if got := NormalizeForLanguage(word, LangGeez); got != word {
+			t.Errorf("LangGeez(%q) = %q, want unchanged %q", word, got, word)
+		}
+	}
+}
